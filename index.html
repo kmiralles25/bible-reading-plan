@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Navigators Book-at-a-Time Bible Reading Plan</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=Inter:wght@300;400;500;600&display=swap');
+
+    :root {
+      --parchment:  #F3ECF7;
+      --cream:      #FAF6FC;
+      --ink:        #290135;
+      --muted:      #7A5A88;
+      --rule:       #D9C4E3;
+      --gold:       #5E3A9C;
+      --gold-light: #ECD8F7;
+      --olive:      #5E3A9C;
+      --olive-light:#E8DCFA;
+      --check:      #5E3A9C;
+      --done-bg:    #EDE5F9;
+      --done-text:  #9B7DC0;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--parchment);
+      color: var(--ink);
+      font-family: 'Inter', sans-serif;
+      font-size: 14px;
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    /* ── Header ── */
+    header {
+      background: linear-gradient(135deg, #290135 0%, #5E3A9C 100%);
+      color: var(--cream);
+      padding: 2.5rem 1.5rem 2rem;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    header::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(
+        90deg,
+        transparent,
+        transparent 60px,
+        rgba(177,58,238,.08) 60px,
+        rgba(177,58,238,.08) 61px
+      );
+      pointer-events: none;
+    }
+    .header-eyebrow {
+      font-family: 'Inter', sans-serif;
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: .18em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: .6rem;
+    }
+    header h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.6rem, 5vw, 2.8rem);
+      font-weight: 700;
+      line-height: 1.15;
+      letter-spacing: -.01em;
+      margin-bottom: .5rem;
+    }
+    header h1 em {
+      font-style: italic;
+      color: #E3CEEB;
+    }
+    .header-sub {
+      font-size: 13px;
+      color: rgba(255,253,248,.65);
+      max-width: 480px;
+      margin: 0 auto 1.4rem;
+    }
+    .progress-bar-wrap {
+      max-width: 340px;
+      margin: 0 auto;
+    }
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: rgba(255,253,248,.5);
+      margin-bottom: .3rem;
+    }
+    .progress-track {
+      height: 5px;
+      background: rgba(255,255,255,.12);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #5E3A9C, #7B52B8);
+      border-radius: 99px;
+      transition: width .5s ease;
+    }
+
+    /* ── Controls ── */
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: .5rem;
+      padding: 1.2rem 1.5rem;
+      background: var(--cream);
+      border-bottom: 1px solid var(--rule);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 12px rgba(28,26,23,.06);
+    }
+    .controls button {
+      font-family: 'Inter', sans-serif;
+      font-size: 12px;
+      font-weight: 500;
+      padding: .45rem .9rem;
+      border-radius: 6px;
+      border: 1.5px solid var(--rule);
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all .15s;
+    }
+    .controls button:hover { background: var(--parchment); color: var(--ink); }
+    .controls button.active { background: var(--ink); color: var(--cream); border-color: var(--ink); }
+    #jump-today {
+      background: var(--gold);
+      color: #fff;
+      border-color: var(--gold);
+    }
+    #jump-today:hover { background: #7B20C4; border-color: #7B20C4; }
+
+    /* ── Main layout ── */
+    main {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 2rem 1rem 4rem;
+    }
+
+    /* ── Month section ── */
+    .month-section {
+      margin-bottom: 2.5rem;
+    }
+    .month-header {
+      display: flex;
+      align-items: baseline;
+      gap: .7rem;
+      margin-bottom: 1rem;
+      padding-bottom: .5rem;
+      border-bottom: 2px solid var(--ink);
+    }
+    .month-name {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.3rem;
+      font-weight: 700;
+    }
+    .month-nav-label {
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: var(--gold);
+      background: var(--gold-light);
+      padding: .15rem .5rem;
+      border-radius: 4px;
+    }
+    .month-nav-label { display: none; }
+      margin-left: auto;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    /* ── Reading grid ── */
+    .readings-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: .45rem;
+    }
+
+    /* ── Reading row ── */
+    .reading-row {
+      display: flex;
+      align-items: flex-start;
+      gap: .6rem;
+      padding: .55rem .7rem;
+      border-radius: 7px;
+      background: var(--cream);
+      border: 1px solid var(--rule);
+      cursor: pointer;
+      transition: background .12s, border-color .12s;
+      user-select: none;
+    }
+    .reading-row:hover { border-color: var(--gold); background: #FEFCF5; }
+    .reading-row.today-row {
+      border-color: var(--gold);
+      background: var(--gold-light);
+      box-shadow: 0 0 0 2px rgba(177,58,238,.25);
+    }
+    .reading-row.done {
+      background: var(--done-bg);
+      border-color: #C8DECA;
+    }
+    .reading-row.done .reading-main,
+    .reading-row.done .reading-secondary,
+    .reading-row.done .reading-date {
+      color: var(--done-text);
+      text-decoration-line: line-through;
+      text-decoration-color: rgba(122,152,119,.5);
+    }
+
+    .day-num {
+      font-family: 'Playfair Display', serif;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--muted);
+      min-width: 1.6rem;
+      line-height: 1.4;
+      flex-shrink: 0;
+    }
+    .reading-row.done .day-num { color: var(--done-text); }
+    .reading-row.today-row .day-num { color: var(--gold); }
+
+    .reading-content { flex: 1; min-width: 0; }
+    .reading-date {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: .1rem;
+    }
+    .reading-row.today-row .reading-date { color: var(--gold); }
+    .reading-main {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink);
+      line-height: 1.35;
+    }
+    .reading-secondary {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: .1rem;
+    }
+
+    /* custom checkbox */
+    .check-wrap {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 20px;
+      height: 20px;
+      margin-top: .15rem;
+    }
+    .check-wrap input[type="checkbox"] { display: none; }
+    .check-box {
+      width: 18px;
+      height: 18px;
+      border-radius: 5px;
+      border: 1.8px solid var(--rule);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #fff;
+      transition: all .12s;
+      flex-shrink: 0;
+    }
+    .reading-row:hover .check-box { border-color: var(--gold); }
+    .reading-row.done .check-box {
+      background: var(--check);
+      border-color: var(--check);
+    }
+    .check-box svg { display: none; }
+    .reading-row.done .check-box svg { display: block; }
+
+    /* ── Disclaimer ── */
+    .disclaimer {
+      margin: 3rem auto 0;
+      max-width: 700px;
+      padding: 1.2rem 1.5rem;
+      background: var(--cream);
+      border: 1px solid var(--rule);
+      border-left: 4px solid var(--gold);
+      border-radius: 0 8px 8px 0;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+    .disclaimer strong { color: var(--ink); }
+
+    /* ── Footer ── */
+    footer {
+      text-align: center;
+      padding: 1.5rem;
+      font-size: 11px;
+      color: var(--muted);
+      border-top: 1px solid var(--rule);
+      background: var(--cream);
+    }
+
+    /* ── Responsive ── */
+    @media (max-width: 540px) {
+      .readings-grid { grid-template-columns: 1fr; }
+      header { padding: 2rem 1rem 1.5rem; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1><em>Book-at-a-Time</em><br>Bible Reading Plan</h1>
+  <p class="header-sub">Two readings daily · Through the whole Bible in one year · Starting June 2026</p>
+  <div class="progress-bar-wrap">
+    <div class="progress-label">
+      <span id="progress-text">0 of 300 readings complete</span>
+      <span id="progress-pct">0%</span>
+    </div>
+    <div class="progress-track"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+  </div>
+</header>
+
+<div class="controls">
+  <button id="jump-today" onclick="jumpToToday()">📖 Jump to Today</button>
+  <button onclick="filterAll()" class="active" id="btn-all">All</button>
+  <button onclick="filterIncomplete()" id="btn-incomplete">Unread</button>
+  <button onclick="filterComplete()" id="btn-done">Completed</button>
+  <button onclick="resetAll()" style="color:#7B20C4;border-color:#D9C4E3">Reset All</button>
+</div>
+
+<main id="main"></main>
+
+<script>
+// ─────────────────────────────────────────────
+// READING PLAN DATA
+// Month index 0 = June (Month 1 in the plan)
+// Each entry: [ primaryReading, secondaryReading ]
+// ─────────────────────────────────────────────
+const PLAN = [
+  // Month 1 (June) — Genesis / Mark / Exodus | Psalms
+  { name: "Month 1", calMonth: "June 2026", navMonth: "Month 1 of 12", readings: [
+    ["Genesis 1–2", "Psalm 1"],
+    ["Genesis 3–5", "Psalm 2"],
+    ["Genesis 6–9", "Psalm 3"],
+    ["Genesis 10–11", "Psalm 4"],
+    ["Genesis 12–14", "Psalm 5"],
+    ["Genesis 15–17", "Psalm 6"],
+    ["Genesis 18–20", "Psalm 7"],
+    ["Genesis 21–23", "Psalm 8"],
+    ["Genesis 24–26", "Psalm 9"],
+    ["Genesis 27–29", "Psalm 10"],
+    ["Genesis 30–32", "Psalm 11"],
+    ["Genesis 33–36", "Psalm 12"],
+    ["Genesis 37–39", "Psalm 13"],
+    ["Genesis 40–42", "Psalm 14"],
+    ["Genesis 43–46", "Psalm 15"],
+    ["Genesis 47–50", "Psalm 16"],
+    ["Mark 1–3", "Psalm 17"],
+    ["Mark 4–6", "Psalm 18:1–24"],
+    ["Mark 7–9", "Psalm 18:25–50"],
+    ["Mark 10–12", "Psalm 19"],
+    ["Mark 13–16", "Psalm 20"],
+    ["Exodus 1–4", "Psalm 21"],
+    ["Exodus 5–8", "Psalm 22:1–11"],
+    ["Exodus 9–11", "Psalm 22:12–31"],
+    ["Exodus 12–14", "Psalm 23"],
+  ]},
+  // Month 2 (July) — Exodus / Acts / Leviticus | Proverbs
+  { name: "Month 2", calMonth: "July 2026", navMonth: "Month 2 of 12", readings: [
+    ["Exodus 15–17", "Proverbs 1"],
+    ["Exodus 18–20", "Proverbs 2"],
+    ["Exodus 21–24", "Proverbs 3"],
+    ["Exodus 25–27", "Proverbs 4"],
+    ["Exodus 28–31", "Proverbs 5"],
+    ["Exodus 32–34", "Proverbs 6"],
+    ["Exodus 35–37", "Proverbs 7"],
+    ["Exodus 38–40", "Proverbs 8"],
+    ["Acts 1–3", "Proverbs 9"],
+    ["Acts 4–6", "Proverbs 10:1–16"],
+    ["Acts 7–9", "Proverbs 10:17–32"],
+    ["Acts 10–12", "Proverbs 11:1–15"],
+    ["Acts 13–15", "Proverbs 11:16–31"],
+    ["Acts 16–18", "Proverbs 12:1–14"],
+    ["Acts 19–21", "Proverbs 12:15–28"],
+    ["Acts 22–25", "Proverbs 13:1–12"],
+    ["Acts 26–28", "Proverbs 13:13–25"],
+    ["Leviticus 1–4", "Proverbs 14:1–18"],
+    ["Leviticus 5–8", "Proverbs 14:19–35"],
+    ["Leviticus 9–11", "Proverbs 15:1–17"],
+    ["Leviticus 12–14", "Proverbs 15:18–33"],
+    ["Leviticus 15–18", "Proverbs 16:1–16"],
+    ["Leviticus 19–21", "Proverbs 16:17–33"],
+    ["Leviticus 22–24", "Proverbs 17:1–14"],
+    ["Leviticus 25–27", "Proverbs 17:15–28"],
+  ]},
+  // Month 3 (August) — Numbers / Galatians / Deuteronomy / Hebrews | Psalms
+  { name: "Month 3", calMonth: "August 2026", navMonth: "Month 3 of 12", readings: [
+    ["Numbers 1–3", "Psalm 24"],
+    ["Numbers 4–6", "Psalm 25"],
+    ["Numbers 7–10", "Psalm 26"],
+    ["Numbers 11–13", "Psalm 27"],
+    ["Numbers 14–16", "Psalm 28"],  // corrected: 1-3 then 4-6 then 7-10 pattern
+    ["Galatians 1–3", "Psalm 29"],
+    ["Galatians 4–6", "Psalm 30"],
+    ["Deuteronomy 1–3", "Psalm 31"],
+    ["Deuteronomy 4–6", "Psalm 32"],
+    ["Deuteronomy 7–9", "Psalm 33"],
+    ["Deuteronomy 10–12", "Psalm 34"],
+    ["Deuteronomy 13–15", "Psalm 35"],
+    ["Deuteronomy 16–18", "Psalm 36"],
+    ["Deuteronomy 19–21", "Psalm 37:1–22"],
+    ["Deuteronomy 22–24", "Psalm 37:23–40"],
+    ["Hebrews 1–3", "Psalm 38"],
+    ["Hebrews 4–6", "Psalm 39"],
+    ["Hebrews 7–9", "Psalm 40"],
+    ["Hebrews 10–12", "Psalm 41"],
+    ["Hebrews 13", "Psalm 42"],
+    ["Numbers 17–19", "Psalm 43"],
+    ["Numbers 20–22", "Psalm 44"],
+    ["Numbers 23–25", "Psalm 45"],
+    ["Numbers 26–28", "Psalm 46"],
+    ["Numbers 29–33", "Psalm 47"],
+  ]},
+  // Month 4 (September) — Deuteronomy / James / Joshua / Matthew / Judges | Psalms
+  { name: "Month 4", calMonth: "September 2026", navMonth: "Month 4 of 12", readings: [
+    ["Deuteronomy 27–30", "Psalm 48"],
+    ["Deuteronomy 31–34", "Psalm 49"],
+    ["Joshua 1–2", "Psalm 50"],
+    ["Joshua 3–5", "Psalm 51"],
+    ["James 1–3", "Psalm 52"],
+    ["James 4–6 / 1 Peter 1", "Psalm 53"],
+    ["Joshua 7–9", "Psalm 54"],
+    ["Joshua 10–12", "Psalm 55"],
+    ["Joshua 13–15", "Psalm 56"],
+    ["Joshua 16–18", "Psalm 57"],
+    ["Joshua 19–21", "Psalm 58"],
+    ["Joshua 22–24", "Psalm 59"],
+    ["Matthew 1–4", "Psalm 60"],
+    ["Matthew 5–7", "Psalm 61"],
+    ["Matthew 8–10", "Psalm 62"],
+    ["Matthew 11–13", "Psalm 63"],
+    ["Matthew 14–16", "Psalm 64"],
+    ["Matthew 17–19", "Psalm 65"],
+    ["Matthew 20–22", "Psalm 66"],
+    ["Matthew 23–25", "Psalm 67"],
+    ["Matthew 26–28", "Psalm 68"],
+    ["Judges 1–3", "Psalm 69:1–18"],
+    ["Judges 4–6", "Psalm 69:19–36"],
+    ["Judges 7–9", "Psalm 70"],
+    ["Judges 10–12", "Psalm 71"],
+  ]},
+  // Month 5 (October) — Judges / Ephesians / Romans / 1 Samuel / 2 Samuel / Proverbs
+  { name: "Month 5", calMonth: "October 2026", navMonth: "Month 5 of 12", readings: [
+    ["Judges 13–15", "Proverbs 18"],
+    ["Judges 16–18", "Proverbs 19:1–14"],
+    ["Judges 19–21", "Proverbs 19:15–29"],
+    ["Ruth 1–4", "Proverbs 20:1–15"],
+    ["Ephesians 1–3", "Proverbs 20:16–30"],
+    ["Ephesians 4–6", "Proverbs 21:1–16"],
+    ["Romans 1–3", "Proverbs 21:17–31"],
+    ["Romans 4–6", "Proverbs 22:1–16"],
+    ["Romans 7–9", "Proverbs 22:17–29"],
+    ["Romans 10–12", "Proverbs 23:1–18"],
+    ["Romans 13–16", "Proverbs 23:19–35"],
+    ["1 Samuel 1–3", "Proverbs 24:1–22"],
+    ["1 Samuel 4–6", "Proverbs 24:23–34"],
+    ["1 Samuel 7–9", "Proverbs 25:1–14"],
+    ["1 Samuel 10–12", "Proverbs 25:15–28"],
+    ["1 Samuel 13–15", "Proverbs 26:1–16"],
+    ["1 Samuel 16–19", "Proverbs 26:17–28"],
+    ["1 Samuel 20–22", "Proverbs 27:1–14"],
+    ["1 Samuel 23–25", "Proverbs 27:15–27"],
+    ["1 Samuel 26–28", "Proverbs 28:1–14"],
+    ["1 Samuel 29–31", "Proverbs 28:15–28"],
+    ["Philippians 1–4", "Proverbs 29:1–14"],
+    ["2 Samuel 1–3", "Proverbs 29:15–27"],
+    ["2 Samuel 4–7", "Proverbs 30"],
+    ["2 Samuel 8–10", "Proverbs 31"],
+  ]},
+  // Month 6 (November) — 2 Samuel / Colossians / 1 Kings / 2 Kings / Luke | Psalms
+  { name: "Month 6", calMonth: "November 2026", navMonth: "Month 6 of 12", readings: [
+    ["2 Samuel 8–10", "Psalm 72"],
+    ["2 Samuel 11–13", "Psalm 73"],
+    ["2 Samuel 14–16", "Psalm 74"],
+    ["2 Samuel 17–19", "Psalm 75"],
+    ["2 Samuel 20–22", "Psalm 76"],
+    ["2 Samuel 23–24", "Psalm 77"],
+    ["Colossians 1–4", "Psalm 78:1–39"],
+    ["1 Kings 1–3", "Psalm 78:40–72"],
+    ["1 Kings 4–6", "Psalm 79"],
+    ["1 Kings 7–9", "Psalm 80"],
+    ["1 Kings 10–12", "Psalm 81"],
+    ["1 Kings 13–15", "Psalm 82"],
+    ["1 Kings 16–19", "Psalm 83"],
+    ["1 Kings 20–22", "Psalm 84"],
+    ["Jonah 1–4", "Psalm 85"],
+    ["Philemon 1", "Psalm 86"],
+    ["2 Kings 1–4", "Psalm 87"],
+    ["2 Kings 5–7", "Psalm 88"],
+    ["2 Kings 8–11", "Psalm 89:1–18"],
+    ["2 Kings 12–14", "Psalm 89:19–52"],
+    ["2 Kings 15–18", "Psalm 90"],
+    ["2 Kings 19–21", "Psalm 91"],
+    ["2 Kings 22–25", "Psalm 92"],
+    ["Luke 1–3", "Psalm 93"],
+    ["Luke 4–6", "Psalm 94"],
+  ]},
+  // Month 7 (December) — Luke / Ecclesiastes / Amos / 1 Chronicles / Song of Songs / Hosea / 1 Corinthians | Psalms
+  { name: "Month 7", calMonth: "December 2026", navMonth: "Month 7 of 12", readings: [
+    ["Luke 7–9", "Psalm 95"],
+    ["Luke 10–12", "Psalm 96"],
+    ["Luke 13–15", "Psalm 97"],
+    ["Luke 16–18", "Psalm 98"],
+    ["Luke 19–21", "Psalm 99"],
+    ["Luke 22–24", "Ecclesiastes 1"],
+    ["Amos 1–3", "Ecclesiastes 2"],
+    ["Amos 4–6", "Ecclesiastes 3"],
+    ["Amos 7–9", "Ecclesiastes 4"],
+    ["1 Chronicles 1–4", "Ecclesiastes 5"],
+    ["1 Chronicles 5–8", "Ecclesiastes 6"],
+    ["1 Chronicles 9–11", "Ecclesiastes 7"],
+    ["1 Chronicles 12–14", "Ecclesiastes 8"],
+    ["1 Chronicles 15–17", "Ecclesiastes 9"],
+    ["1 Chronicles 18–20", "Ecclesiastes 10"],
+    ["1 Chronicles 21–23", "Ecclesiastes 11"],
+    ["1 Chronicles 24–26", "Ecclesiastes 12"],
+    ["1 Chronicles 27–29", "Song of Solomon 1"],
+    ["Song of Solomon 2–4", "Song of Solomon 2"],
+    ["Song of Solomon 5–8", "Song of Solomon 3"],
+    ["Hosea 1–4", "Song of Solomon 4"],
+    ["Hosea 5–8", "Song of Solomon 5"],
+    ["1 Corinthians 1–4", "Song of Solomon 6"],
+    ["1 Corinthians 5–8", "Song of Solomon 7"],
+    ["1 Corinthians 9–11", "Song of Solomon 8"],
+  ]},
+  // Month 8 (January 2026) — 1 Corinthians / 2 Corinthians / Ezra / Nehemiah / 2 Chronicles | Psalms
+  { name: "Month 8", calMonth: "January 2027", navMonth: "Month 8 of 12", readings: [
+    ["1 Corinthians 12–14", "Psalm 100"],
+    ["1 Corinthians 15–16", "Psalm 101"],
+    ["2 Corinthians 1–4", "Psalm 102"],
+    ["2 Corinthians 5–7", "Psalm 103"],
+    ["2 Corinthians 8–11", "Psalm 104:1–23"],
+    ["2 Corinthians 12–15", "Psalm 104:24–35"],
+    ["Ezra 1–3", "Psalm 105"],
+    ["Ezra 4–6", "Psalm 106:1–23"],
+    ["Ezra 7–9", "Psalm 106:24–48"],
+    ["Ezra 10 / Nehemiah 1", "Psalm 107"],
+    ["Nehemiah 2–4", "Psalm 108"],
+    ["Nehemiah 5–7", "Psalm 109"],
+    ["Nehemiah 8–10", "Psalm 110"],
+    ["Nehemiah 11–13", "Psalm 111"],
+    ["Obadiah 1", "Psalm 112"],
+    ["2 Chronicles 1–3", "Psalm 113"],
+    ["2 Chronicles 4–6", "Psalm 114"],
+    ["2 Chronicles 7–9", "Psalm 115"],
+    ["2 Chronicles 10–13", "Psalm 116"],
+    ["2 Chronicles 14–16", "Psalm 117"],
+    ["2 Chronicles 17–19", "Psalm 118:1–14"],
+    ["2 Chronicles 20–22", "Psalm 118:15–29"],
+    ["2 Chronicles 23–24", "Psalm 119:1–16"],
+    ["2 Chronicles 25–27", "Psalm 119:17–32"],
+    ["2 Chronicles 28–30", "Psalm 119:33–48"],
+  ]},
+  // Month 9 (February 2026) — 1 Timothy / Esther / Job / Jeremiah | Psalms + Isaiah
+  { name: "Month 9", calMonth: "February 2027", navMonth: "Month 9 of 12", readings: [
+    ["1 Timothy 1–3", "Psalm 119:49–64"],
+    ["1 Timothy 4–6", "Psalm 119:65–80"],
+    ["Esther 1–3", "Psalm 119:81–96"],
+    ["Esther 4–7", "Psalm 119:97–112"],
+    ["Esther 8–10", "Psalm 119:113–128"],
+    ["2 Timothy 1–4", "Psalm 119:129–144"],
+    ["Job 1–3", "Psalm 119:145–160"],
+    ["Job 4–6", "Psalm 119:161–176"],
+    ["Job 7–9", "Psalm 120"],
+    ["Job 10–12", "Psalm 121"],
+    ["Job 13–15", "Psalm 122"],
+    ["Jeremiah 16–18", "Isaiah 1"],
+    ["Jeremiah 19–21", "Isaiah 2"],
+    ["Jeremiah 22–24", "Isaiah 3"],
+    ["Jeremiah 25–27", "Isaiah 4"],
+    ["Jeremiah 28–30", "Isaiah 5"],
+    ["Jeremiah 31–33", "Isaiah 6"],
+    ["Jeremiah 34–36", "Isaiah 7"],
+    ["Jeremiah 37–39", "Isaiah 8"],
+    ["Jeremiah 40–42", "Isaiah 9"],
+    ["Titus 1–3", "Isaiah 10"],
+    ["Jeremiah 1–3", "Isaiah 11"],
+    ["Jeremiah 4–6", "Isaiah 12"],
+    ["Jeremiah 7–9", "Isaiah 13"],
+    ["Jeremiah 10–12", "Isaiah 14"],
+  ]},
+  // Month 10 (March 2026) — Jeremiah / Lamentations / 1 John / 1 Peter / Ezekiel | Isaiah
+  { name: "Month 10", calMonth: "March 2027", navMonth: "Month 10 of 12", readings: [
+    ["Jeremiah 13–15", "Isaiah 15"],
+    ["Jeremiah 16–18", "Isaiah 16"],
+    ["Jeremiah 19–21", "Isaiah 17"],
+    ["Jeremiah 22–24", "Isaiah 18"],
+    ["Jeremiah 25–27", "Isaiah 19"],
+    ["Jeremiah 28–30", "Isaiah 20"],
+    ["Jeremiah 31–33", "Isaiah 21"],
+    ["Jeremiah 34–36", "Isaiah 22"],
+    ["Jeremiah 37–39", "Isaiah 23"],
+    ["Jeremiah 40–42", "Isaiah 24"],
+    ["Jeremiah 43–46", "Isaiah 25"],
+    ["Jeremiah 47–49", "Isaiah 26"],
+    ["Jeremiah 50–52", "Isaiah 27"],
+    ["Lamentations 1–2", "Isaiah 28"],
+    ["Lamentations 3–5", "Isaiah 29"],
+    ["1 John 1–3", "Isaiah 30"],
+    ["1 John 4–5", "Isaiah 31"],
+    ["2 John & 3 John", "Isaiah 32"],
+    ["1 Peter 1–3", "Isaiah 33"],
+    ["1 Peter 4–5", "Isaiah 34"],
+    ["Ezekiel 1–4", "Isaiah 35"],
+    ["Ezekiel 5–7", "Isaiah 36"],
+    ["Ezekiel 8–11", "Isaiah 37"],
+    ["Ezekiel 12–15", "Isaiah 38"],
+    ["Ezekiel 16–19", "Isaiah 39"],
+  ]},
+  // Month 11 (April 2026) — Ezekiel / John / Daniel / 1 Thess / Joel / Micah | Psalms + Isaiah
+  { name: "Month 11", calMonth: "April 2027", navMonth: "Month 11 of 12", readings: [
+    ["2 Thessalonians 1–3", "Psalm 123–124"],
+    ["Nahum 1–3", "Psalm 125–126"],
+    ["2 Peter 1–3", "Psalm 127"],
+    ["Habakkuk 1–3", "Psalm 128–129"],
+    ["Zephaniah 1–3", "Psalm 130–131"],
+    ["Jude 1", "Psalm 132"],
+    ["Haggai 1–2", "Psalm 133–134"],
+    ["Ezekiel 20–23", "Psalm 135"],
+    ["Ezekiel 24–26", "Psalm 136"],
+    ["Ezekiel 27–30", "Psalm 137"],
+    ["Ezekiel 31–34", "Psalm 138"],
+    ["Ezekiel 35–38", "Psalm 139"],
+    ["Ezekiel 39–42", "Psalm 140"],
+    ["Ezekiel 43–45", "Psalm 141"],
+    ["Ezekiel 46–48", "Psalm 142"],
+    ["John 1–3", "Psalm 143"],
+    ["John 4–6", "Psalm 144"],
+    ["John 7–9", "Psalm 145"],
+    ["John 10–12", "Psalm 146"],
+    ["John 13–15", "Psalm 147"],
+    ["John 16–18", "Psalm 148"],
+    ["Joel 1–3", "Psalm 149"],
+    ["Micah 1–3", "Psalm 150"],
+    ["Micah 4–5", "Isaiah 40"],
+    ["Micah 6–7", "Isaiah 41"],
+  ]},
+  // Month 12 (May 2026) — Zechariah / Malachi / Revelation | Isaiah
+  { name: "Month 12", calMonth: "May 2027", navMonth: "Month 12 of 12", readings: [
+    ["2 Thessalonians 1–3", "Isaiah 42"],
+    ["Nahum 1–3", "Isaiah 43"],
+    ["2 Peter 1–3", "Isaiah 44"],
+    ["Habakkuk 1–3", "Isaiah 45"],
+    ["Zephaniah 1–3", "Isaiah 46"],
+    ["Jude 1", "Isaiah 47"],
+    ["Haggai 1–2", "Isaiah 48"],
+    ["Zechariah 1–3", "Isaiah 49"],
+    ["Zechariah 4–6", "Isaiah 50"],
+    ["Zechariah 7–9", "Isaiah 51"],
+    ["Zechariah 10–12", "Isaiah 52"],
+    ["Zechariah 13–14", "Isaiah 53"],
+    ["Malachi 1–2", "Isaiah 54"],
+    ["Malachi 3–4", "Isaiah 55"],
+    ["Revelation 1–2", "Isaiah 56"],
+    ["Revelation 3–4", "Isaiah 57"],
+    ["Revelation 5–6", "Isaiah 58"],
+    ["Revelation 7–8", "Isaiah 59"],
+    ["Revelation 9–10", "Isaiah 60"],
+    ["Revelation 11–12", "Isaiah 61"],
+    ["Revelation 13–14", "Isaiah 62"],
+    ["Revelation 15–16", "Isaiah 63"],
+    ["Revelation 17–18", "Isaiah 64"],
+    ["Revelation 19–20", "Isaiah 65"],
+    ["Revelation 21–22", "Isaiah 66"],
+  ]},
+];
+
+// ─────────────────────────────────────────────
+// DATE ASSIGNMENT
+// Start June 11, 2025. 25 readings per month.
+// Extra calendar days at end of month = free days.
+// ─────────────────────────────────────────────
+const START_DATE = new Date(2026, 5, 11); // June 11, 2026
+
+// Month starts (calendar) aligned to plan months:
+const MONTH_STARTS = [
+  new Date(2026, 5,  11),  // June   (month 1) — start on June 11
+  new Date(2026, 6,   1),  // July
+  new Date(2026, 7,   1),  // August
+  new Date(2026, 8,   1),  // September
+  new Date(2026, 9,   1),  // October
+  new Date(2026, 10,  1),  // November
+  new Date(2026, 11,  1),  // December
+  new Date(2027, 0,   1),  // January 2027
+  new Date(2027, 1,   1),  // February
+  new Date(2027, 2,   1),  // March
+  new Date(2027, 3,   1),  // April
+  new Date(2027, 4,   1),  // May
+];
+
+function addDays(date, n) {
+  const d = new Date(date);
+  d.setDate(d.getDate() + n);
+  return d;
+}
+
+function fmtDate(d) {
+  return d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+}
+
+// Build flat reading list with dates
+const ALL_READINGS = [];
+PLAN.forEach((month, mi) => {
+  const start = MONTH_STARTS[mi];
+  month.readings.forEach((r, ri) => {
+    const date = addDays(start, ri);
+    ALL_READINGS.push({
+      id: `r-${mi}-${ri}`,
+      monthIdx: mi,
+      dayNum: ri + 1,
+      date,
+      primary: r[0],
+      secondary: r[1],
+    });
+  });
+});
+
+// ─────────────────────────────────────────────
+// STATE (localStorage)
+// ─────────────────────────────────────────────
+function getChecked() {
+  try { return JSON.parse(localStorage.getItem('bibleplan-checked') || '{}'); } catch { return {}; }
+}
+function setChecked(obj) {
+  localStorage.setItem('bibleplan-checked', JSON.stringify(obj));
+}
+
+let checked = getChecked();
+let currentFilter = 'all';
+
+function toggle(id) {
+  checked[id] = !checked[id];
+  setChecked(checked);
+  render();
+}
+
+function resetAll() {
+  if (!confirm('Reset all checkboxes? This cannot be undone.')) return;
+  checked = {};
+  setChecked(checked);
+  render();
+}
+
+// ─────────────────────────────────────────────
+// TODAY
+// ─────────────────────────────────────────────
+function getTodayId() {
+  const today = new Date();
+  today.setHours(0,0,0,0);
+  for (const r of ALL_READINGS) {
+    const d = new Date(r.date);
+    d.setHours(0,0,0,0);
+    if (d.getTime() === today.getTime()) return r.id;
+  }
+  return null;
+}
+
+function jumpToToday() {
+  const id = getTodayId();
+  if (!id) { alert("Today's date is outside the plan range."); return; }
+  currentFilter = 'all';
+  updateFilterButtons();
+  render();
+  setTimeout(() => {
+    const el = document.getElementById(id);
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }, 80);
+}
+
+// ─────────────────────────────────────────────
+// FILTER
+// ─────────────────────────────────────────────
+function filterAll() { currentFilter = 'all'; updateFilterButtons(); render(); }
+function filterIncomplete() { currentFilter = 'incomplete'; updateFilterButtons(); render(); }
+function filterComplete() { currentFilter = 'done'; updateFilterButtons(); render(); }
+
+function updateFilterButtons() {
+  document.getElementById('btn-all').classList.toggle('active', currentFilter === 'all');
+  document.getElementById('btn-incomplete').classList.toggle('active', currentFilter === 'incomplete');
+  document.getElementById('btn-done').classList.toggle('active', currentFilter === 'done');
+}
+
+// ─────────────────────────────────────────────
+// RENDER
+// ─────────────────────────────────────────────
+function render() {
+  const todayId = getTodayId();
+  const total = ALL_READINGS.length;
+  const doneCount = ALL_READINGS.filter(r => checked[r.id]).length;
+  const pct = Math.round((doneCount / total) * 100);
+
+  document.getElementById('progress-text').textContent = `${doneCount} of ${total} readings complete`;
+  document.getElementById('progress-pct').textContent = `${pct}%`;
+  document.getElementById('progress-fill').style.width = `${pct}%`;
+
+  const main = document.getElementById('main');
+  main.innerHTML = '';
+
+  PLAN.forEach((month, mi) => {
+    const readings = ALL_READINGS.filter(r => r.monthIdx === mi);
+
+    const visible = readings.filter(r => {
+      if (currentFilter === 'done') return checked[r.id];
+      if (currentFilter === 'incomplete') return !checked[r.id];
+      return true;
+    });
+
+    if (visible.length === 0) return;
+
+    const monthDone = readings.filter(r => checked[r.id]).length;
+
+    const section = document.createElement('div');
+    section.className = 'month-section';
+    section.id = `month-${mi}`;
+
+    section.innerHTML = `
+      <div class="month-header">
+        <span class="month-name">${month.calMonth}</span>
+        <span class="month-nav-label">${month.navMonth}</span>
+        <span class="month-progress">${monthDone}/${readings.length}</span>
+      </div>
+      <div class="readings-grid" id="grid-${mi}"></div>
+    `;
+    main.appendChild(section);
+
+    const grid = section.querySelector(`#grid-${mi}`);
+
+    visible.forEach(r => {
+      const isDone = !!checked[r.id];
+      const isToday = r.id === todayId;
+
+      const row = document.createElement('div');
+      row.className = `reading-row${isDone ? ' done' : ''}${isToday ? ' today-row' : ''}`;
+      row.id = r.id;
+      row.setAttribute('role', 'checkbox');
+      row.setAttribute('aria-checked', isDone);
+      row.setAttribute('tabindex', '0');
+
+      row.innerHTML = `
+        <div class="day-num">${r.dayNum}</div>
+        <div class="reading-content">
+          <div class="reading-date">${fmtDate(r.date)}${isToday ? ' · Today' : ''}</div>
+          <div class="reading-main">${r.primary}</div>
+          <div class="reading-secondary">${r.secondary}</div>
+        </div>
+        <div class="check-wrap">
+          <div class="check-box">
+            <svg width="11" height="9" viewBox="0 0 11 9" fill="none">
+              <path d="M1 4L4 7.5L10 1" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+        </div>
+      `;
+
+      row.addEventListener('click', () => toggle(r.id));
+      row.addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); toggle(r.id); }});
+      grid.appendChild(row);
+    });
+  });
+
+  // disclaimer + footer
+  if (!document.getElementById('disclaimer')) {
+    const disc = document.createElement('div');
+    disc.id = 'disclaimer';
+    disc.className = 'disclaimer';
+    disc.innerHTML = `
+      <strong>Source:</strong> Adapted from the <em>Navigators Book-at-a-Time Bible Reading Plan</em>
+      by <a href="https://navlink.org/book-at-a-time" target="_blank" rel="noopener" style="color:var(--gold)">The Navigators</a>
+      (© 2001, 2004). This page is a personal-use adaptation for daily tracking and is not affiliated with or endorsed by The Navigators.
+    `;
+    main.appendChild(disc);
+  }
+}
+
+// ─────────────────────────────────────────────
+// INIT
+// ─────────────────────────────────────────────
+render();
+</script>
+
+<footer>
+  Navigators Book-at-a-Time Bible Reading Plan · Personal tracker · Starting June 2026
+</footer>
+
+</body>
+</html>
