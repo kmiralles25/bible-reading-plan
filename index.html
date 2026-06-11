@@ -8,18 +8,18 @@
     @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=Inter:wght@300;400;500;600&display=swap');
 
     :root {
-      --parchment:  #F3ECF7;
-      --cream:      #FAF6FC;
-      --ink:        #290135;
-      --muted:      #7A5A88;
-      --rule:       #D9C4E3;
-      --gold:       #5E3A9C;
-      --gold-light: #ECD8F7;
-      --olive:      #5E3A9C;
-      --olive-light:#E8DCFA;
-      --check:      #5E3A9C;
-      --done-bg:    #EDE5F9;
-      --done-text:  #9B7DC0;
+      --parchment:  #F5EFE6;
+      --cream:      #FAF6F0;
+      --ink:        #867599;
+      --muted:      #BC7FCD;
+      --rule:       #F5C0DC;
+      --gold:       #867599;
+      --gold-light: #FFCDEA;
+      --olive:      #867599;
+      --olive-light:#FFCDEA;
+      --check:      #679F9E;
+      --done-bg:    #F5E8EB;
+      --done-text:  #B07880;
     }
 
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -35,7 +35,7 @@
 
     /* ── Header ── */
     header {
-      background: linear-gradient(135deg, #290135 0%, #5E3A9C 100%);
+      background: linear-gradient(135deg, #5a4d6a 0%, #867599 100%);
       color: var(--cream);
       padding: 2.5rem 1.5rem 2rem;
       text-align: center;
@@ -50,8 +50,8 @@
         90deg,
         transparent,
         transparent 60px,
-        rgba(177,58,238,.08) 60px,
-        rgba(177,58,238,.08) 61px
+        rgba(221,143,159,.12) 60px,
+        rgba(221,143,159,.12) 61px
       );
       pointer-events: none;
     }
@@ -74,7 +74,7 @@
     }
     header h1 em {
       font-style: italic;
-      color: #E3CEEB;
+      color: #E6D5BE;
     }
     .header-sub {
       font-size: 13px;
@@ -101,7 +101,7 @@
     }
     .progress-fill {
       height: 100%;
-      background: linear-gradient(90deg, #5E3A9C, #7B52B8);
+      background: linear-gradient(90deg, #867599, #DD8F9F);
       border-radius: 99px;
       transition: width .5s ease;
     }
@@ -139,7 +139,7 @@
       color: #fff;
       border-color: var(--gold);
     }
-    #jump-today:hover { background: #7B20C4; border-color: #7B20C4; }
+    #jump-today:hover { background: #867599; border-color: #867599; }
 
     /* ── Main layout ── */
     main {
@@ -201,22 +201,22 @@
       transition: background .12s, border-color .12s;
       user-select: none;
     }
-    .reading-row:hover { border-color: var(--gold); background: #FEFCF5; }
+    .reading-row:hover { border-color: var(--gold); background: #F0EAE0; }
     .reading-row.today-row {
-      border-color: var(--gold);
-      background: var(--gold-light);
-      box-shadow: 0 0 0 2px rgba(177,58,238,.25);
+      border-color: #7DADDB;
+      background: #C8E0F4;
+      box-shadow: 0 0 0 2px rgba(125,173,219,.35);
     }
     .reading-row.done {
       background: var(--done-bg);
-      border-color: #C8DECA;
+      border-color: #E8B8C0;
     }
     .reading-row.done .reading-main,
     .reading-row.done .reading-secondary,
     .reading-row.done .reading-date {
       color: var(--done-text);
       text-decoration-line: line-through;
-      text-decoration-color: rgba(122,152,119,.5);
+      text-decoration-color: rgba(176,120,128,.4);
     }
 
     .day-num {
@@ -229,7 +229,7 @@
       flex-shrink: 0;
     }
     .reading-row.done .day-num { color: var(--done-text); }
-    .reading-row.today-row .day-num { color: var(--gold); }
+    .reading-row.today-row .day-num { color: #5a90c0; }
 
     .reading-content { flex: 1; min-width: 0; }
     .reading-date {
@@ -240,7 +240,7 @@
       color: var(--muted);
       margin-bottom: .1rem;
     }
-    .reading-row.today-row .reading-date { color: var(--gold); }
+    .reading-row.today-row .reading-date { color: #5a90c0; }
     .reading-main {
       font-size: 13px;
       font-weight: 500;
@@ -314,7 +314,7 @@
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(41,1,53,.55);
+      background: rgba(90,77,106,.5);
       z-index: 999;
       align-items: center;
       justify-content: center;
@@ -326,7 +326,7 @@
       padding: 1.8rem;
       max-width: 420px;
       width: 90%;
-      box-shadow: 0 8px 40px rgba(41,1,53,.25);
+      box-shadow: 0 8px 40px rgba(125,173,219,.3);
     }
     .modal h3 {
       font-family: 'Playfair Display', serif;
@@ -388,9 +388,9 @@
   <button onclick="filterAll()" class="active" id="btn-all">All</button>
   <button onclick="filterIncomplete()" id="btn-incomplete">Unread</button>
   <button onclick="filterComplete()" id="btn-done">Completed</button>
-  <button onclick="resetAll()" style="color:#7B20C4;border-color:#D9C4E3">Reset All</button>
-  <button onclick="openExport()" style="color:#5E3A9C;border-color:#D9C4E3">💾 Save Backup</button>
-  <button onclick="openImport()" style="color:#5E3A9C;border-color:#D9C4E3">📂 Load Backup</button>
+  <button onclick="resetAll()" style="color:#867599;border-color:#D9C4E3">Reset All</button>
+  <button onclick="openExport()" style="color:#867599;border-color:#D9C4E3">💾 Save Backup</button>
+  <button onclick="openImport()" style="color:#867599;border-color:#D9C4E3">📂 Load Backup</button>
 </div>
 
 <main id="main"></main>
